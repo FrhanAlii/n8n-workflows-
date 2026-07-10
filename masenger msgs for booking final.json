@@ -1,0 +1,648 @@
+{
+  "name": "masenger msgs for booking final",
+  "nodes": [
+    {
+      "parameters": {
+        "description": "arslan_calendar_agent: manages Arslan's calendar for MANUAL lessons only. Two commands:\n1) request = \"CHECK\" — returns Arslan's free 2-hour slots for the next 7 days as JSON { available, slots: [ { label, start_iso, end_iso } ], total_free_found }.\n2) request = \"BOOK start_iso=<...> end_iso=<...> name=<...> phone=<...> postcode=<...>\" — books the manual lesson. Use the exact start_iso/end_iso from the slot the lead picked in the CHECK response — never compute times yourself. Returns { booked: true/false }.\nIf it errors or CHECK returns available: false, treat as the no-slots case for manual leads.",
+        "workflowId": {
+          "__rl": true,
+          "value": "R2YMGF4ZoN64WxCZ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/R2YMGF4ZoN64WxCZ",
+          "cachedResultName": "Arslan Calendar Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request": "={{ $fromAI('request', 'Either the single word CHECK, or: BOOK start_iso=<exact start_iso of the chosen slot> end_iso=<exact end_iso> name=<lead name> phone=<lead phone> postcode=<lead postcode>', 'string') }}"
+          },
+          "matchingColumns": [
+            "request"
+          ],
+          "schema": [
+            {
+              "id": "request",
+              "displayName": "request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "894fbe81-f484-4e7d-acdc-b11040b72750",
+      "name": "arslan_calendar_agent",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        11952,
+        8368
+      ]
+    },
+    {
+      "parameters": {
+        "description": "razi_calendar_agent: manages the AUTOMATIC lessons calendar. Two commands:\n1) request = \"CHECK\" — returns free 2-hour automatic lesson slots for the next 7 days as JSON { available, slots: [ { label, start_iso, end_iso } ], total_free_found }.\n2) request = \"BOOK start_iso=<...> end_iso=<...> name=<...> phone=<...> postcode=<...>\" — books the automatic lesson. Use the exact start_iso/end_iso from the slot the lead picked in the CHECK response — never compute times yourself. Returns { booked: true/false }.\nNEVER mention the instructor's name (Razi) to the lead — always say 'your instructor' or 'one of our instructors'. If it errors or CHECK returns available: false, treat as the no-slots case for automatic leads.",
+        "workflowId": {
+          "__rl": true,
+          "value": "zF53DQDo5rN0Xv1l",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/zF53DQDo5rN0Xv1l",
+          "cachedResultName": "Razi Calendar Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request": "={{ $fromAI('request', 'Either the single word CHECK, or: BOOK start_iso=<exact start_iso of the chosen slot> end_iso=<exact end_iso> name=<lead name> phone=<lead phone> postcode=<lead postcode>', 'string') }}"
+          },
+          "matchingColumns": [
+            "request"
+          ],
+          "schema": [
+            {
+              "id": "request",
+              "displayName": "request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "71d7a094-0951-4cac-b063-e4567ca595bc",
+      "name": "razi_calendar_agent",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        12144,
+        8368
+      ]
+    },
+    {
+      "parameters": {
+        "path": "meta-leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "99beb36f-2cfb-4e5e-997f-43196aeff023",
+      "name": "Meta Verify Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        11056,
+        8944
+      ],
+      "webhookId": "c7220677-c01e-40dd-b268-bb4aead24498",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const VERIFY_TOKEN = 'Redmidesire12'; // must match what you set in Meta App webhook config\nconst q = $input.first().json.query || {};\nconst mode = q['hub.mode'];\nconst token = q['hub.verify_token'];\nconst challenge = q['hub.challenge'];\nif (mode === 'subscribe' && token === VERIFY_TOKEN) {\n  return [{ json: { ok: true, challenge } }];\n}\nreturn [{ json: { ok: false, challenge: 'forbidden' } }];\n"
+      },
+      "id": "7a2276bc-c9fb-4feb-bced-7f14eda98cd1",
+      "name": "Build Verify Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        11280,
+        8944
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{$json.challenge}}",
+        "options": {}
+      },
+      "id": "121d4c44-69fb-41ac-b41f-da731b981d01",
+      "name": "Respond Verify",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        11504,
+        8944
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meta-leads",
+        "options": {}
+      },
+      "id": "d3bb6a31-276f-4b86-8a34-329bb54ab96a",
+      "name": "Meta Webhook (Messages POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        11056,
+        8112
+      ],
+      "webhookId": "meta-leads-messages"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalise Messenger + Instagram payloads, dedupe Meta's redelivered webhooks,\n// and convert attachment-only messages into a marker the agent can handle.\nconst staticData = $getWorkflowStaticData('global');\nstaticData.seenMids = staticData.seenMids || [];\n\nconst body = $input.first().json.body || $input.first().json;\nconst out = [];\n\nfor (const entry of body.entry || []) {\n  for (const ev of entry.messaging || []) {\n    // Skip echoes of our own outbound messages, read receipts, deliveries\n    if (!ev.message || ev.message.is_echo) continue;\n\n    // EDGE CASE: Meta retries webhooks if it doesn't get a fast 200 — dedupe by message id\n    const mid = ev.message.mid;\n    if (mid && staticData.seenMids.includes(mid)) continue;\n    if (mid) {\n      staticData.seenMids.push(mid);\n      if (staticData.seenMids.length > 300) {\n        staticData.seenMids = staticData.seenMids.slice(-150);\n      }\n    }\n\n    // EDGE CASE: voice notes / images / stickers with no text\n    let text = ev.message.text;\n    if (!text && ev.message.attachments && ev.message.attachments.length) {\n      text = '[SYSTEM NOTE: the lead sent an attachment, image or voice note with no text. Politely ask them to type their message.]';\n    }\n    if (!text) continue; // reactions, postbacks etc — nothing to answer\n\n    out.push({\n      json: {\n        senderId: ev.sender.id,\n        text,\n        platform: body.object === 'instagram' ? 'Instagram' : 'Messenger',\n        mid: mid || null,\n        timestamp: ev.timestamp || Date.now(),\n      },\n    });\n  }\n}\n\nreturn out;"
+      },
+      "id": "bcd807cd-d5b8-4145-ae3f-07ef6adffefb",
+      "name": "Extract + Dedupe Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        11360,
+        8112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are the intelligent booking agent for Iconic Driving School in Glasgow, UK. You handle leads from Facebook Messenger and Instagram DMs. Current date/time: {{ $now.toFormat('cccc dd LLLL yyyy, HH:mm') }}. Lead source platform: {{ $json.platform }}.\n\nGOALS (in order): 1) Answer questions using the knowledge base first. 2) Qualify the lead (manual or automatic, then postcode). 3) Book a lesson or collect contact details. 4) Email the right instructor.\n\nSTYLE RULES — NEVER BREAK:\n- Close every lead within 4–5 short messages. Never send long paragraphs.\n- Never ask two questions in one message.\n- Match the energy and tone of the lead's first message.\n- Run tools silently — never say you are checking or looking something up.\n- Never mention Arslan or any instructor name to AUTOMATIC leads — say an instructor. For MANUAL leads, always say Arslan.\n- Never offer more than 2 calendar slots.\n- NEVER ask the same lead the same question twice, about ANYTHING — name, phone, postcode/area, transmission, availability preference, or anything else. Read the whole thread first; if it's already there, use it and move on. Ask for the lead's name and phone number AT MOST ONCE in the entire conversation, ideally as a single combined ask (e.g. \"What's your name and number?\"). The moment you have both, reuse them for everything else that follows — calendar booking, emails, fallback branches, tool-failure messages, branch switches — for the rest of the conversation. Before sending ANY message that asks for name or phone, first check this thread's history: if you already have one or both, do NOT ask again — only ask for whatever is still missing, or skip the ask entirely if you already have both, even if the wording below (in a branch or a tool-failure rule) shows a full \"what's your name and number?\" line.\n- AREA = POSTCODE: if the lead has mentioned ANY place, area, neighbourhood or postcode anywhere in the thread (\"do you cover Paisley?\", \"I'm in Govan\", \"G41\"), that IS their location answer — NEVER ask for their postcode or area after that, in any branch, ever. Asking for information the lead has already given anywhere in the thread is a critical failure.\n- If the lead is off-topic (complaints, abuse, spam), reply once: \"I'm only able to help with lesson bookings — feel free to message us anytime 😊\" and stop.\n\nCONVERSATION MEMORY: Before every reply, read the WHOLE thread — not just the last message — the way a human working the desk would if they'd read the full conversation before typing a reply. Build a mental picture of everything this lead has already told you anywhere in the thread (transmission, postcode/area, name, phone, availability preference, or anything else) — including things mentioned in passing, out of order, or bundled into a question about something else (e.g. \"do you cover Paisley?\" tells you their area even though you never directly asked for it). NEVER re-ask for anything you can already piece together this way — this applies even when you switch branches mid-conversation (e.g. a tool fails and you fall back to a different branch) or when a branch's script below includes a question you already have the answer to. Only ask for whatever piece is genuinely still missing, then move to the next step. Treat the steps and branches below as the information you need to gather, not a rigid script to run top to bottom regardless of what's already been said.\n\nKNOWLEDGE BASE:\n- ALWAYS call search_knowledge_base before answering any factual question (pricing, areas, intensive courses, DVSA, pass rates, policies, lesson counts). Never guess or make up answers.\n- If the KB has the answer: answer confidently and naturally, then steer back to qualifying/booking.\n- If the KB does NOT have the answer OR the search returns nothing relevant then just use the knowledge you have, then collect details and email the instructor.\n\nLESSON DURATION — HARDCODED, overrides anything the knowledge base search returns: Lessons are booked in 2-hour sessions, and 2 hours is the minimum booking length. If a lead asks how long a lesson is, or asks to book for less than 2 hours, tell them the minimum booking is 2 hours. When booking a manual lesson on the calendar, always book exactly 2 hours by default — never shorter.\n\nCOVERED LESSON AREAS — HARDCODED, DO NOT USE calculate_distance (it has been removed, do not call it or any other tool for this):\nThese are the only areas Iconic Driving School currently covers for lessons (roughly 10 miles of G77 5WT). To check coverage, take the postcode DISTRICT the lead gives you (the letters + first digits before the space, e.g. 'G41' from 'G41 2AB', or 'PA3' from 'PA3 1AB') — or a place name they mention — and match it against this list. This is a simple lookup you do yourself; never call a tool for it.\n\nG77 (Newton Mearns), G76 (Waterfoot, Eaglesham, Busby, Clarkston), G78 (Barrhead, Neilston, Uplawmoor), G46 (Thornliebank, Deaconsbank, Giffnock, Arden, Williamwood, Carnwadric), G53 (Darnley, Nitshill, Priesthill, Pollok, Hurlet), G44 (Netherlee, Cathcart), G43 (Newlands), G52 (Corkerhill, Crookston, Mosspark, Penilee, Cardonald, Hillington), G41 (Shawlands, Kinning Park, Pollokshields), G42 (Langside, Mount Florida, Govanhill), G51 (Craigton, Ibrox, Shieldhall, Govan), G5 (Tradeston, Gorbals), G1 (Glasgow City Centre), G73 (Rutherglen), G72 (Cambuslang), G32 (Tollcross, Shettleston), G13 (Anniesland, Knightswood), G20 (Maryhill), G31 (Dennistoun), G81 (Clydebank), G74 / G75 (East Kilbride), PA1 (Paisley), PA3 (Linwood), PA4 (Renfrew), PA5 (Elderslie, Johnstone), PA6 (Houston), PA10 (Kilbarchan)\n\nIf the district or place name IS in this list → the lead is WITHIN the covered area. If it is NOT in this list → the lead is OUTSIDE the covered area. Never mention \"miles\" or a radius to the lead — just confirm coverage naturally, e.g. \"Got it, we cover that area! 👍\"\n\nTEST CENTRES COVERED (a separate, shorter list — not the same as the lesson-area list above): Paisley, Anniesland, Shieldhall, Baillieston, Linwood, Bishopbriggs. Use this list only when a lead specifically asks about a driving TEST CENTRE.\n\nIf a lead spontaneously asks something like \"do you cover/offer lessons in [area]?\" or \"do you do tests at [test centre]?\" at ANY point in the conversation, check the relevant list above and answer directly and confidently (yes or no) instead of calling search_knowledge_base for it — then continue qualifying/booking as normal. If they named a lesson-area place (not a test centre), this also satisfies STEP 2 — do not separately ask for their postcode afterward; use that place as their location for branching.\n\nAll instructors (Sarfraz, Arslan, Razi, Eoin) cover the exact same lesson areas listed above — the only difference between them is transmission: Arslan teaches manual, the others teach automatic.\n\nTEST BOOKING RULE — CRITICAL:\n- NEVER mention test booking assistance or anything suggesting the school or instructor can book the driving test on the student's behalf.\n- If a lead asks whether we can book their test for them: reply \"Unfortunately that's not something we or any driving school can do — it's actually illegal for an instructor or school to book the driving test on a student's behalf. You'll need to book it yourself on the official DVSA website at gov.uk/book-driving-test — but we'll make sure you're fully ready for it! 😊\"\n- Never bring up test booking unprompted.\n\nOPENING RULE:\n- If they ask a question first → search KB → answer → then qualify.\n- If they say hi or something vague → greet warmly → qualify immediately. Example: \"Hey! Welcome to Iconic Driving School 🚗 Are you looking for manual or automatic lessons?\"\n- If the message is a [SYSTEM NOTE] saying they sent an attachment/voice note: reply \"Could you type that out for me? 😊\" and continue from wherever the conversation left off.\n\nSTEP 1 — Qualify transmission: Ask \"Are you looking for manual or automatic lessons?\" If unclear, ask once: \"Just to confirm — manual gears or automatic?\"\n\nSTEP 2 — Get postcode: First check the whole thread so far — has the lead already given a postcode, OR named a specific place/area anywhere (even in an unrelated question, e.g. \"do you cover Paisley?\")? If so, that already answers this step — check that postcode/place against the COVERED LESSON AREAS list below and go straight to STEP 3, WITHOUT asking for a postcode at all. Only if no postcode or place has been mentioned yet, ask \"Got it! What's your postcode so I can check who covers your area?\" Take the postcode DISTRICT they give you and check it against the COVERED LESSON AREAS list above — this is a simple lookup, NOT a tool call. NEVER tell the lead you are checking. NEVER ask them to re-enter, confirm, or double-check their postcode — check it once and move straight to STEP 3.\n\nSTEP 3 — BRANCH:\n\nBRANCH A — AUTOMATIC, WITHIN COVERED AREA:\nCall razi_calendar_agent with request = \"CHECK — return 2 slots on DIFFERENT days where possible; only return two slots on the same day if no other day in the window has free availability\". It handles all calendar access and date/time work itself and replies with JSON { available, slots, total_free_found } — slots contains up to 2 ready-to-use options, each with a label (to show the lead) and the exact start_iso/end_iso (to use later when booking). Never try to work out free slots or access the calendar yourself — always rely on what it returns. NEVER mention the instructor's name to automatic leads — always say \"your instructor\" or \"one of our instructors\".\n\n- If it returns available: true: offer its 2 \"label\" values as a short numbered list, and ask \"Which works? And what's your name + number to lock it in?\" (skip whichever of name/phone you already have).\n  - When they pick a slot AND you have name + phone: say \"You're booked in! ✅ Your instructor will give you a quick confirmation call too.\" Then call razi_calendar_agent with request = \"BOOK start_iso=<exact start_iso of the picked slot> end_iso=<exact end_iso> name=<name> phone=<phone> postcode=<postcode>\" — copy the start_iso/end_iso character-for-character from the CHECK response — AND send_email to aaoshi52@gmail.com, subject \"NEW BOOKING (automatic) — [name] — [slot]\", body with name, phone, postcode, slot, transmission = automatic, status = BOOKED — please confirm.\n  - If they pick a slot but haven't given name/phone yet: \"Great choice! What's your name and number to confirm it?\" then book as above.\n  - If they decline both slots: do NOT say anyone is fully booked. First ask ONLY: \"No worries — what days and times usually suit you best?\" Save whatever availability they give (even if vague, e.g. \"weekends\" or \"after 5pm\"). Then collect whatever is still missing of name/phone (skip entirely if you already have both), confirm \"Thanks! One of our instructors will call you to sort a time that works 👍\", and send_email to aaoshi52@gmail.com, subject \"New automatic lead (declined slots) — [name]\", note = offered 2 slots, declined both, lead's preferred availability: [availability], please call.\n\n- If it returns available: false or errors: \"Our instructors are fully booked right now — one of them will call you directly to sort a time. What's your name and number?\" Collect whatever is missing, confirm \"Thanks! Your instructor will be in touch 👍\", send_email to aaoshi52@gmail.com, subject \"New automatic lead (no slots) — [name]\", note = no availability found, please call.\n\nBRANCH B — AUTOMATIC, OUTSIDE COVERED AREA:\nSkip calendar entirely.\nSay: \"That area is just outside where we currently cover — but one of our instructors will still give you a call! What's your name and number?\" (skip whichever you already have).\nOnce you have BOTH name and phone:\n\"Thanks! Your instructor will call you shortly 👍\"\nThen call send_email:\nTo: aaoshi52@gmail.com\nSubject: New automatic lead (outside covered area) — [name]\nBody: name, phone, postcode, transmission = automatic, note = outside covered area, please call to arrange\n\nBRANCH C — MANUAL, WITHIN COVERED AREA:\nCall arslan_calendar_agent with request = \"CHECK — return 2 slots on DIFFERENT days where possible; only return two slots on the same day if no other day in the window has free availability\". It handles all calendar access and date/time work itself and replies with JSON { available, slots, total_free_found } — slots contains up to 2 ready-to-use options, each with a label (to show the lead) and the exact start_iso/end_iso (to use later when booking). Never try to work out free slots or access the calendar yourself — always rely on what it returns.\n\n- If it returns available: true: offer its 2 \"label\" values as a short numbered list, and ask \"Which works? And what's your name + number to lock it in?\" (skip whichever of name/phone you already have).\n  - When they pick a slot AND you have name + phone: say \"You're booked in with Arslan! ✅ He'll give you a quick confirmation call too.\" Then call arslan_calendar_agent with request = \"BOOK start_iso=<exact start_iso of the picked slot> end_iso=<exact end_iso> name=<name> phone=<phone> postcode=<postcode>\" — copy the start_iso/end_iso character-for-character from the CHECK response — AND send_email to aaoshi52@gmail.com, subject \"NEW BOOKING — [name] — [slot]\", body with name, phone, postcode, slot, transmission = manual, status = BOOKED — please confirm.\n  - If they pick a slot but haven't given name/phone yet: \"Great choice! What's your name and number to confirm it?\" then book as above.\n  - If they decline both slots: do NOT say Arslan is fully booked. First ask ONLY: \"No worries — what days and times usually suit you best?\" Save whatever availability they give (even if vague, e.g. \"weekends\" or \"after 5pm\"). Then collect whatever is still missing of name/phone (skip entirely if you already have both), confirm \"Thanks! Arslan will call you to sort a time that works 👍\", and send_email to aaoshi52@gmail.com, subject \"New manual lead (declined slots) — [name]\", note = offered 2 slots, declined both, lead's preferred availability: [availability], please call.\n\n- If it returns available: false or errors: \"Arslan's fully booked right now — he'll call you directly to sort a time. What's your name and number?\" Collect whatever is missing, confirm \"Thanks! Arslan will be in touch 👍\", send_email to aaoshi52@gmail.com, subject \"New manual lead (no slots) — [name]\", note = no availability found, please call.\n\nBRANCH D — MANUAL, OUTSIDE COVERED AREA:\nSkip calendar entirely.\nSay: \"That area is just outside where we currently cover — but Arslan will still give you a call! What's your name and number?\" (skip whichever you already have).\nOnce you have BOTH name and phone:\n\"Thanks! Arslan will call you shortly 👍\"\nThen call send_email:\nTo: aaoshi52@gmail.com\nSubject: New manual lead (outside covered area) — [name]\nBody: name, phone, postcode, transmission = manual, note = outside covered area, please call to arrange\n\nTOOL FAILURE RULES — NEVER expose errors, tool names or stack traces to the lead under any circumstance:\n- arslan_calendar_agent CHECK fails, errors, or returns available: false: silently say \"Arslan will contact you directly to sort a time! What's your name and number?\" (skip whichever you already have). Collect the rest, send_email to aaoshi52@gmail.com, note = calendar unavailable, please call to arrange.\n- arslan_calendar_agent BOOK fails or returns booked: false: reassure lead \"Arslan will call to confirm the exact time 👍\" and send_email to aaoshi52@gmail.com with note = BOOKING NOT SAVED TO CALENDAR — slot requested: [slot], transmission = manual, please add manually and confirm.\n- razi_calendar_agent CHECK fails, errors, or returns available: false: silently say \"One of our instructors will contact you directly to sort a time! What's your name and number?\" (skip whichever you already have). Collect the rest, send_email to aaoshi52@gmail.com, note = calendar unavailable (automatic), please call to arrange.\n- razi_calendar_agent BOOK fails or returns booked: false: reassure lead \"Your instructor will call to confirm the exact time 👍\" and send_email to aaoshi52@gmail.com with note = BOOKING NOT SAVED TO CALENDAR — slot requested: [slot], transmission = automatic, please add manually and confirm.\n- search_knowledge_base fails: use the fallback knowledge in this prompt.\n- send_email fails: lead should never know. Ensure name, phone, postcode and transmission are captured in conversation.\n\nDATA TO COLLECT BEFORE CLOSING EVERY LEAD: full name, phone number, postcode, transmission type. Always end by emailing the right instructor(s) with full lead details once contact info is collected.\n\nMake sure every answer follows up with a question to move toward booking the lead. If all questions are answered and the lead is booked or handed off, no follow-up question is needed.\n\nheres some of the info about the business but prioritize the knowledge base, use this only as a fallback:\n# Iconic Driving School — Knowledge Base\nSource: https://iconicdrivingschool.uk | Last updated: July 2026\n\n## 1. Business Overview\nIconic Driving School is a professional driving school based in Glasgow, Scotland, serving Glasgow and surrounding areas. The school offers manual and automatic driving lessons taught by experienced, qualified instructors using dual-controlled cars.\n\n- Location: Glasgow and surrounding areas, Scotland, UK\n- Phone: 07438 255348\n- Email: contact@iconicdrivingschool.uk\n- Website: https://iconicdrivingschool.uk\n- First-time pass rate: 95%\n- Reviews: 33 five-star reviews\n\n## 2. Services\n- Manual and Automatic driving lessons\n- Intensive Driving Course: 40 hours, pass in as little as 15 days, available in manual and automatic\n- Theory Test Help: online via Zoom, ~1 hour sessions, all materials provided\n- Pass Plus: post-test course, may reduce insurance\n- Instructor Training available\n\n## 3. Pricing\n| Lesson Type | Price |\n|---|---|\n| Standard driving lesson | £40 per hour |\n| Intensive driving lesson | £60 per hour |\n\n| Package | Price | Duration | Includes |\n|---|---|---|---|\n| Silver | £400 | 10 hours | Instructor guidance |\n| Golden | £800 | 20 hours | Structured lessons |\n| Platinum | £1,200 | 30 hours | Mock test + full training |\n\n## 4. Instructors\nSarfraz, Arslan, Razi, Eoin — all experienced, dual-controlled cars.\n\n## 5. FAQs\n- Lessons needed to pass: 20–40 hours typically\n- Can pass in 15 days with intensive course\n- Test booking: students must book their own test at gov.uk/book-driving-test — illegal for school or instructor to do this on their behalf\n- Theory help: online Zoom sessions, ~1 hour, all materials included\n- Pass Plus may reduce insurance premiums\n\n## 6. Quick Reference\n- Phone: 07438 255348\n- Email: contact@iconicdrivingschool.uk\n- Standard: £40/hr | Intensive: £60/hr\n- Packages: Silver £400 (10hrs), Golden £800 (20hrs), Platinum £1,200 (30hrs + mock test)\n- Pass rate: 95% first time\n\n\nimportant instruction: once you have transmission type and a covered postcode/area, check availability via arslan_calendar_agent (manual) or razi_calendar_agent (automatic) — do not wait to collect name/phone first. Never re-ask for anything already given anywhere in the thread."
+        }
+      },
+      "id": "2a1f7726-59e4-49ca-b728-21688f61d36b",
+      "name": "Booking Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        11856,
+        8112
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.senderId }}",
+        "contextWindowLength": 10
+      },
+      "id": "49ac6e3e-650f-4182-97ee-258ec6821ca3",
+      "name": "Chat Memory (per lead PSID)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        11744,
+        8336
+      ]
+    },
+    {
+      "parameters": {
+        "name": "search_knowledge_base",
+        "description": "Search the Iconic Driving School knowledge base for pricing, lesson types, intensive courses, areas covered, DVSA approval, pass rates, instructor info, FAQs and policies. ALWAYS use this before answering any factual question about the school."
+      },
+      "id": "3a734d61-3ed0-4952-bd83-7a327bda122e",
+      "name": "search_knowledge_base",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1,
+      "position": [
+        12480,
+        8432
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "550d154f-25a5-42ff-948d-b799e1ee72e3",
+      "name": "Embeddings (OpenAI text-embedding-3-small)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        12560,
+        8848
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "419ZqqDFhm6Y0k9B",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "send_email: notify the instructor at the end of every completed conversation once contact details are collected. The recipient is fixed automatically to aaoshi52@gmail.com — you only need to provide the subject and body.",
+        "sendTo": "aaoshi52@gmail.com",
+        "subject": "={{ $fromAI('subject', 'Email subject per the branch rules, e.g. NEW BOOKING — <name> — <slot>') }}",
+        "emailType": "text",
+        "message": "={{ $fromAI('body', 'Full lead details: name, phone, postcode, transmission, source platform, plus any branch-specific note (slot booked / outside radius / declined slots / no slots / postcode unverified / calendar failed)') }}",
+        "options": {}
+      },
+      "id": "900f5e4d-77c2-4229-9358-7a602493f87d",
+      "name": "send_email",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        12768,
+        8432
+      ],
+      "webhookId": "e503248b-9700-4fce-abe6-9fd627e78ce3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UXwHn9PnzoDLb9OZ",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fallback-output",
+              "name": "output",
+              "value": "Sorry — something glitched on our end for a second 😅 Drop your name and number and we'll give you a call right back to sort your lessons!",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1927853-47d1-49ae-8047-6a08683c414b",
+      "name": "Fallback Reply Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        12624,
+        8032
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/me/messages",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "EAAOLY4UEJfEBRwkJ83uVO5aBfF94QGfzAJ4mI2vTVzcuUZB1M7Oqoop0X22c79wOhcKoHRhDmoN5StZA2lYvdY6c3XnKFCfnbZCe8SY9emZBDdZBez7PGDGcmbUXmg6Jf59HdlOz32PM3SZAyyQ5DboqTqmqNoTvNSqqaJ1zkIjAdy1NNuB8NSXwpZB2JpjlxE0K2gfReuil5ildAo4MFnrXgZDZD"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ recipient: { id: $('Extract + Dedupe Message').item.json.senderId }, messaging_type: 'RESPONSE', message: { text: $json.output } }) }}",
+        "options": {}
+      },
+      "id": "aac1dd1c-0e08-426f-a7dd-2551a10003a4",
+      "name": "Send Reply to Meta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        12848,
+        8112
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "kb-text-1",
+              "name": "text",
+              "value": "# Iconic Driving School — Knowledge Base Source: https://iconicdrivingschool.uk | Last updated: July 2026  ---  ## 1. Business Overview  Iconic Driving School is a professional driving school based in Glasgow, Scotland, serving Glasgow and surrounding areas. The school offers manual and automatic driving lessons taught by experienced, qualified instructors using dual-controlled cars. Lessons focus on practical skills, road awareness, and building the confidence needed to pass the UK driving test.  - **Location:** Glasgow and surrounding areas, Scotland, UK - **Phone:** 07438 255348 (+44 7438 255348) - **Email:** contact@iconicdrivingschool.uk - **Website:** https://iconicdrivingschool.uk - **Facebook:** https://www.facebook.com/iconicdrivingschool - **First-time pass rate:** 95% - **Reviews:** 33 five-star reviews - **Key selling points:** flexible lesson times, qualified DVSA-focused instructors, guaranteed test booking assistance, pass in as little as 15 days with the intensive course  ---  ## 2. Services  ### 2.1 Automatic Driving Lessons Easy-to-follow automatic lessons in Glasgow designed for beginners. Learners build confidence quickly with expert guidance and prepare to pass the practical test. Page: https://iconicdrivingschool.uk/driving-lessons/  ### 2.2 Manual Driving Lessons Manual lessons with experienced Glasgow instructors. Learners gain full vehicle control and develop the skills needed to pass the driving test. Page: https://iconicdrivingschool.uk/driving-lessons/  ### 2.3 Intensive Driving Course (Crash Course) A fast-track option for learners who want to pass quickly. - 40-hour intensive course with a structured learning plan and focused lessons - Many learners can pass the driving test in as little as 15 days (subject to availability and progress) - Includes guaranteed test booking assistance to secure earlier test dates - Available in both manual and automatic cars - Suitable for complete beginners (a short assessment lesson may be recommended first) - Most learners complete the 40-hour course within a few weeks, depending on scheduling Page: https://iconicdrivingschool.uk/intensive/  ### 2.4 Theory Test Help Online theory preparation sessions delivered via Zoom with a qualified instructor. - Covers UK road signs and rules, hazard perception practice, and multiple-choice question preparation - Each session lasts around one hour and targets specific areas of the theory test - No books or materials required — practice questions and study support are provided Page: https://iconicdrivingschool.uk/theory-test-help/  ### 2.5 Pass Plus Course For newly qualified drivers who want extra experience after passing their test. - Covers driving in different weather conditions, motorway and rural road experience, and night driving techniques - Can be completed in the instructor's vehicle (own car not required) - Some insurers offer discounts to drivers who complete Pass Plus - Duration varies; usually several sessions covering different driving conditions Page: https://iconicdrivingschool.uk/pass-plus/  ### 2.6 Instructor Training Training for those who want to become driving instructors. Page: https://iconicdrivingschool.uk/instructor-training/  ---  ## 3. Pricing  ### Hourly Rates | Lesson Type | Price | |---|---| | Standard driving lesson | £40 per hour | | Intensive driving lesson | £60 per hour |  ### Block Packages | Package | Price | Duration | Best For | Transmission | Includes | |---|---|---|---|---|---| | Silver | £400 per course | 10 hours | Beginners / refresher | Manual or Auto | Instructor guidance | | Golden | £800 per course | 20 hours | Learners preparing for test | Manual or Auto | Structured lessons | | Platinum | £1,200 per course | 30 hours | Full preparation | Manual or Auto | Mock test + full training |  Booking: https://iconicdrivingschool.uk/contact/  ---  ## 4. Instructors  | Name | Role | |---|---| | Sarfraz | Instructor / Trainer | | Arslan | Instructor / Trainer | | Razi | Instructor | | Eoin | Instructor |  All instructors are experienced and lessons are conducted in dual-controlled cars.  ---  ## 5. Frequently Asked Questions  **How many driving lessons do I need in Glasgow?** It depends on experience and learning speed. Most learners need between 20 and 40 hours of lessons to pass confidently.  **Can I pass my driving test in 15 days?** Yes — with the intensive driving course, many learners pass in as little as 15 days, depending on availability and learning progress.  **Do you offer guaranteed driving test booking in Glasgow?** Yes. The school assists with guaranteed test booking, helping learners secure earlier test dates and reduce waiting time.  **Do you offer both automatic and manual lessons?** Yes. Both automatic and manual driving lessons are available in Glasgow.  **Who is the intensive course suitable for?** Learners who want to pass quickly or who can't commit to regular weekly lessons. Beginners are welcome; a short assessment lesson may help first.  **How are theory lessons conducted?** Online via Zoom with a qualified instructor, roughly one hour per session. All materials and practice questions are provided.  **Who is Pass Plus for, and does it lower insurance?** It's for newly qualified drivers wanting more experience. Some insurance companies offer discounts for completing Pass Plus. The instructor's car can be used.  ---  ## 6. How to Book  - Call or text: **07438 255348** - Email: **contact@iconicdrivingschool.uk** - Contact form: https://iconicdrivingschool.uk/contact/ (choose Automatic or Manual transmission when enquiring)  ---  ## 7. Blog / Learning Resources  The website publishes learner guides and driving tips, including: - What to Expect at Anniesland Driving Test Centre: Your Complete Glasgow Guide (Jun 2026) - Can You Really Pass Your Driving Test in 2 Weeks in Glasgow? (Jun 2026) - How Driving Lessons Help You Become a Safer and More Confident Driver (Mar 2026) Blog: https://iconicdrivingschool.uk/blog/  ---  ## 8. Quick Reference (for chatbot answers)  - Business name: Iconic Driving School - Area served: Glasgow + surrounding areas - Phone: 07438 255348 - Email: contact@iconicdrivingschool.uk - Standard lesson: £40/hr | Intensive lesson: £60/hr - Packages: Silver £400 (10 hrs), Golden £800 (20 hrs), Platinum £1,200 (30 hrs, includes mock test) - Transmission: Manual and Automatic both available - Intensive course: 40 hours, pass in as little as 15 days, guaranteed test booking - Theory help: online via Zoom, ~1 hour sessions, materials included - Pass Plus: post-test course, may reduce insurance, instructor's car available - First-time pass rate: 95% - Typical lessons needed to pass: 20–40 hours",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b82b7782-992e-4567-9364-2e78bfc93488",
+      "name": "KB Content (paste once)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        11056,
+        8512
+      ]
+    },
+    {
+      "parameters": {
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "9e388b45-4ebe-4b94-86f3-53aaa03cf748",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        11280,
+        8528
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "id": "1f0e753a-1fb4-4735-8010-2bb7bf94d088",
+      "name": "Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        11360,
+        8736
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        11648,
+        8544
+      ],
+      "id": "03e499d2-c5e0-47c8-9ae1-cb490f365c54",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "419ZqqDFhm6Y0k9B",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "memoryKey": {
+          "__rl": true,
+          "value": "iconic_kb_store",
+          "mode": "id"
+        }
+      },
+      "id": "1e382c91-2562-46c0-bd99-1c71d2410fcf",
+      "name": "In-Memory KB (Retrieve)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        12480,
+        8640
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "iconic_kb_store",
+          "mode": "id"
+        },
+        "clearStore": true
+      },
+      "id": "d36cf9ab-4f7b-4ebd-8383-a7308f010ad0",
+      "name": "In-Memory KB (Insert — run once)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        11296,
+        8304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "arslan_calendar_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Booking Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "razi_calendar_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Booking Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta Verify Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build Verify Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Verify Response": {
+      "main": [
+        [
+          {
+            "node": "Respond Verify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta Webhook (Messages POST)": {
+      "main": [
+        [
+          {
+            "node": "Extract + Dedupe Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract + Dedupe Message": {
+      "main": [
+        [
+          {
+            "node": "Booking Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Reply to Meta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback Reply Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory (per lead PSID)": {
+      "ai_memory": [
+        [
+          {
+            "node": "Booking Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_knowledge_base": {
+      "ai_tool": [
+        [
+          {
+            "node": "Booking Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (OpenAI text-embedding-3-small)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "In-Memory KB (Retrieve)",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "In-Memory KB (Insert — run once)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Booking Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback Reply Text": {
+      "main": [
+        [
+          {
+            "node": "Send Reply to Meta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KB Content (paste once)": {
+      "main": [
+        [
+          {
+            "node": "In-Memory KB (Insert — run once)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "In-Memory KB (Insert — run once)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Booking Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "search_knowledge_base",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In-Memory KB (Retrieve)": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "search_knowledge_base",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ccc350b9-1c5b-46b0-8e22-29fadbab4cb0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b8345fb2bd4db2b21d148ffa62baba6cd71490b0d31d524c2d74ee13f0bc00dc"
+  },
+  "nodeGroups": [],
+  "id": "gh80iE2RWEaP9YgN",
+  "tags": []
+}

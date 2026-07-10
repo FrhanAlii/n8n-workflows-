@@ -1,0 +1,2899 @@
+{
+  "name": "Automated Blog Publishing from Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "49d2923f-ef91-4760-bd67-3bce3ac89f31",
+      "name": "Weekly SEO Report Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1792,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "seed_keywords",
+              "value": "[\"driving school near me\", \"driving lessons\", \"drivers ed\", \"teen driving school\", \"adult driving lessons\"]",
+              "type": "array"
+            },
+            {
+              "id": "id-2",
+              "name": "target_domain",
+              "value": "iconicdrivingschool.uk",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "location_code",
+              "value": 2826,
+              "type": "number"
+            },
+            {
+              "id": "id-4",
+              "name": "language_code",
+              "value": "en",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "google_sheet_id",
+              "value": "1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "report_email",
+              "value": "client@iconicdrivingschool.uk",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "alert_email",
+              "value": "farhan@devaura.info",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "263daf57-bd98-426e-b3c6-3c8c55bcd468",
+      "name": "CONFIG - Set Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1568,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dataforseo.com/v3/keywords_data/google_ads/search_volume/live",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "[{\"keywords\": [\"driving lessons UK\", \"driving school near me\", \"affordable driving lessons\", \"driving instructor UK\", \"pass driving test first time\", \"driving school london\", \"cheap driving lessons\", \"intensive driving course UK\"], \"location_code\": 2826, \"language_code\": \"en\"}]",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a4548cd8-0759-4ff0-bf7e-4be6531a0654",
+      "name": "API - Keyword Search Volume",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -448,
+        1040
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "geLksHMTd3EhWi8d",
+          "name": "DataForSro"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dataforseo.com/v3/backlinks/summary/live",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[\n  {\n    \"target\": \"iconicdrivingschool.uk\",\n    \"include_subdomains\": true\n  }\n]",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "94148eb3-b4b7-437b-83ac-f9b3783b4610",
+      "name": "API - Backlink Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -448,
+        1472
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "geLksHMTd3EhWi8d",
+          "name": "DataForSro"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dataforseo.com/v3/on_page/task_post",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "[{\"target\": \"iconicdrivingschool.uk\", \"max_crawl_pages\": 10, \"load_resources\": true, \"enable_javascript\": true, \"enable_browser_rendering\": true}]",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "0d233e12-1aa4-413a-a97b-983662f3a816",
+      "name": "API - On-Page Create Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1344,
+        32
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "geLksHMTd3EhWi8d",
+          "name": "DataForSro"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dataforseo.com/v3/serp/google/organic/live/advanced",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[{ \"keyword\": \"driving school near me\", \"location_code\": {{ $json.location_code }}, \"language_code\": \"{{ $json.language_code }}\", \"device\": \"desktop\", \"os\": \"windows\" }]",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c400db8d-6da0-4188-ab55-820546c079f5",
+      "name": "API - SERP Rankings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -448,
+        608
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "geLksHMTd3EhWi8d",
+          "name": "DataForSro"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $('API - Keyword Search Volume').item.json.status_code }}",
+              "rightValue": "20000",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $('API - Keyword Search Volume').item.json.tasks[0].result }}",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "89b11606-82b4-40cf-a22a-2d1fbbd039b5",
+      "name": "Validate Keyword Response",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.status_code }}",
+              "rightValue": 20000,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $json.tasks[0].result }}",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1b0b9b9b-969e-46ae-b768-74ba8020f673",
+      "name": "Validate Backlink Response",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        1536
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $('API - On-Page Create Task').item.json.status_code }}",
+              "rightValue": "20000",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $('API - On-Page Create Task').item.json.tasks[0].id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "95864b58-7234-4cb6-a83d-885be49073c8",
+      "name": "Validate On-Page Task",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1120,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.status_code }}",
+              "rightValue": "20000",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $json.tasks[0].result }}",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "24b58170-5659-47bf-896c-97f2fdbc33c9",
+      "name": "Validate SERP Response",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "keyword_data",
+              "value": "={{ $json.tasks[0].result }}",
+              "type": "array"
+            },
+            {
+              "id": "id-2",
+              "name": "branch_name",
+              "value": "keywords",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "branch_status",
+              "value": "success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72e31c10-1072-47c1-89dc-dfbf9ab9b673",
+      "name": "Save Keyword Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "backlinks_data",
+              "value": "={{ $json.tasks[0].result }}",
+              "type": "object"
+            },
+            {
+              "id": "id-2",
+              "name": "branch_name",
+              "value": "backlinks",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "branch_status",
+              "value": "success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "71d00d7f-cfac-44cf-be9a-b8bdd552d76c",
+      "name": "Save Backlink Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        1584
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "task_id",
+              "value": "={{ $json.tasks[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "branch_name",
+              "value": "onpage",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c28e4dad-0b30-4288-89de-f08d444f8b92",
+      "name": "Extract Task ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -896,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "serp_data",
+              "value": "={{ $json.tasks[0].result }}",
+              "type": "array"
+            },
+            {
+              "id": "id-2",
+              "name": "branch_name",
+              "value": "serp",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "branch_status",
+              "value": "success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3f03d3fe-f5ce-43fb-8ab0-63b8260c7130",
+      "name": "Save SERP Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.dataforseo.com/v3/on_page/summary/{{ $json.task_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "7b583f25-7498-4ee7-af26-07a0c3143060",
+      "name": "API - Fetch On-Page Results",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -448,
+        176
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "geLksHMTd3EhWi8d",
+          "name": "DataForSro"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $('API - Fetch On-Page Results').item.json.status_code }}",
+              "rightValue": "20000",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $('API - Fetch On-Page Results').item.json.tasks[0].result }}",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "64ab5599-6a5d-416b-b01d-31c51025b009",
+      "name": "Validate On-Page Results",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "onpage_data",
+              "value": "={{ $json.tasks[0].result[0] }}",
+              "type": "object"
+            },
+            {
+              "id": "id-2",
+              "name": "branch_name",
+              "value": "onpage",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "branch_status",
+              "value": "success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "94abb4b6-c387-4979-9038-4f849b47ed02",
+      "name": "Save On-Page Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "keyword_data",
+              "value": {},
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "branch_name",
+              "value": "keywords",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "branch_status",
+              "value": "failed",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "error_message",
+              "value": "={{ $json.error?.message || 'API validation failed' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2d81cb8f-c2ec-4115-b606-840ab8bcb5c2",
+      "name": "Mark Keyword Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "backlinks_data",
+              "value": {},
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "branch_name",
+              "value": "backlinks",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "branch_status",
+              "value": "failed",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "error_message",
+              "value": "={{ $json.error?.message || 'API validation failed' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "65b4c1f9-aadb-4053-a443-91c9dbb51593",
+      "name": "Mark Backlink Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "onpage_data",
+              "value": {},
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "branch_name",
+              "value": "onpage",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "branch_status",
+              "value": "failed",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "error_message",
+              "value": "={{ $json.error?.message || 'API validation failed' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c5c3adae-a988-4e13-baae-b4dbd4acbb10",
+      "name": "Mark On-Page Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "serp_data",
+              "value": {},
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "branch_name",
+              "value": "serp",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "branch_status",
+              "value": "failed",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "error_message",
+              "value": "={{ $json.error?.message || 'API validation failed' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9c9a58b1-027d-423e-825c-28cc881b6cc6",
+      "name": "Mark SERP Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "e266481d-233c-45c6-a088-22665f9282b4",
+      "name": "Merge All Branch Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        224,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process all 4 branch results and extract key metrics\nconst items = $input.all();\n\n// Initialize result object\nconst result = {\n  keywords: [],\n  backlinks: {},\n  onpage_issues: [],\n  serp_position: null,\n  competitors: [],\n  branch_status: {\n    successful: 0,\n    failed: 0,\n    details: []\n  },\n  processing_date: new Date().toISOString()\n};\n\n// Process each branch\nfor (const item of items) {\n  const branchName = item.json.branch_name;\n  const branchStatus = item.json.branch_status;\n  \n  // Track branch status\n  result.branch_status.details.push({\n    branch: branchName,\n    status: branchStatus,\n    error: item.json.error_message || null\n  });\n  \n  if (branchStatus === 'success') {\n    result.branch_status.successful++;\n  } else {\n    result.branch_status.failed++;\n  }\n  \n  // Process Keywords Branch\n  if (branchName === 'keywords' && branchStatus === 'success') {\n    const keywordData = item.json.keyword_data || [];\n    const sortedKeywords = keywordData\n      .map(kw => ({\n        keyword: kw.keyword,\n        search_volume: kw.search_volume || 0,\n        competition: kw.competition || 0,\n        cpc: kw.cpc || 0\n      }))\n      .sort((a, b) => b.search_volume - a.search_volume)\n      .slice(0, 5);\n    result.keywords = sortedKeywords;\n  }\n  \n  // Process Backlinks Branch\n  if (branchName === 'backlinks' && branchStatus === 'success') {\n    const backlinkData = item.json.backlinks_data || {};\n    const firstResult = Array.isArray(backlinkData) ? backlinkData[0] : backlinkData;\n    \n    result.backlinks = {\n      total_backlinks: firstResult?.backlinks || 0,\n      referring_domains: firstResult?.referring_domains || 0,\n      dofollow_backlinks: firstResult?.dofollow || 0,\n      nofollow_backlinks: firstResult?.nofollow || 0,\n      dofollow_ratio: firstResult?.backlinks > 0 \n        ? ((firstResult?.dofollow || 0) / firstResult.backlinks * 100).toFixed(2) + '%'\n        : '0%'\n    };\n  }\n  \n  // Process On-Page Branch\n  if (branchName === 'onpage' && branchStatus === 'success') {\n    const onpageData = item.json.onpage_data || {};\n    const firstResult = Array.isArray(onpageData) ? onpageData[0] : onpageData;\n    const checks = firstResult?.checks || {};\n    \n    // Extract issues and sort by severity\n    const issues = [];\n    for (const [checkName, checkData] of Object.entries(checks)) {\n      if (checkData && typeof checkData === 'object' && checkData.errors > 0) {\n        issues.push({\n          issue: checkName,\n          errors: checkData.errors || 0,\n          warnings: checkData.warnings || 0,\n          severity: checkData.errors > 10 ? 'high' : checkData.errors > 5 ? 'medium' : 'low'\n        });\n      }\n    }\n    \n    result.onpage_issues = issues\n      .sort((a, b) => b.errors - a.errors)\n      .slice(0, 5);\n  }\n  \n  // Process SERP Branch\n  if (branchName === 'serp' && branchStatus === 'success') {\n    const serpData = item.json.serp_data || [];\n    const firstResult = serpData[0];\n    const items = firstResult?.items || [];\n    \n    // Get target domain from config (assuming it's available in the workflow)\n    const targetDomain = $('CONFIG - Set Parameters').item.json.target_domain;\n    \n    // Find target domain position\n    const targetPosition = items.findIndex(item => \n      item.domain && item.domain.includes(targetDomain)\n    );\n    result.serp_position = targetPosition >= 0 ? targetPosition + 1 : null;\n    \n    // Extract top 3 competitors (excluding target domain)\n    result.competitors = items\n      .filter(item => item.domain && !item.domain.includes(targetDomain))\n      .slice(0, 3)\n      .map((item, index) => ({\n        position: item.rank_absolute || index + 1,\n        domain: item.domain,\n        url: item.url,\n        title: item.title\n      }));\n  }\n}\n\nreturn [{ json: result }];"
+      },
+      "id": "34382605-a592-43b4-8952-1d5d39272ad1",
+      "name": "Process SEO Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "top_keywords",
+              "value": "={{ JSON.stringify($json.keywords) }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "backlink_health",
+              "value": "={{ 'Total Backlinks: ' + ($json.backlinks.total_backlinks || 0) + ', Referring Domains: ' + ($json.backlinks.referring_domains || 0) + ', Dofollow Ratio: ' + ($json.backlinks.dofollow_ratio || '0%') }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "site_issues",
+              "value": "={{ JSON.stringify($json.onpage_issues) }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "serp_position",
+              "value": "={{ $json.serp_position || 'Not ranked' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "top_competitors",
+              "value": "={{ JSON.stringify($json.competitors) }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "failed_branches",
+              "value": "={{ $json.branch_status.failed }}",
+              "type": "number"
+            },
+            {
+              "id": "id-7",
+              "name": "success_count",
+              "value": "={{ $json.branch_status.successful }}",
+              "type": "number"
+            },
+            {
+              "id": "id-8",
+              "name": "status",
+              "value": "={{ $json.branch_status.failed > 0 ? 'Partial Success' : 'Success' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "179a4544-de12-43e7-a0b1-d019de97ae60",
+      "name": "Prepare Summary Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $('AI Agent - Generate SEO Report').item.json.output }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d7771c43-50da-48e1-940c-b2253b801de3",
+      "name": "Validate AI Response",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1248,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "ai_report",
+              "value": "={{ $json.output || 'AI analysis unavailable' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "63f70b65-5def-4c48-9e42-568fa7cc2e54",
+      "name": "Extract AI Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1472,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "ai_report",
+              "value": "AI report generation failed - manual review required",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "ai_error",
+              "value": "={{ $json.error?.message || 'Unknown error' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "57bb0425-f790-4b5d-a688-06710d290c12",
+      "name": "Fallback AI Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1472,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw",
+          "mode": "list",
+          "cachedResultName": "DataForSeo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $now.toISO() }}",
+            "domain": "={{ $('CONFIG - Set Parameters').item.json.target_domain }}",
+            "top_keywords": "={{ $('API - Keyword Search Volume').item.json.tasks[0].data.keywords }}",
+            "total_backlinks": "={{ $('API - Backlink Summary').item.json.tasks[0].status_message }}\n\n{{ $('API - Backlink Summary').item.json.tasks[0].data }}",
+            "ai_report": "={{ $json.ai_report }}",
+            "ai_error": "={{ $json.ai_error || '' }}",
+            "output": "={{ $('AI Agent - Generate SEO Report').item.json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "top_keywords",
+              "displayName": "top_keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_backlinks",
+              "displayName": "total_backlinks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "referring_domains",
+              "displayName": "referring_domains",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "serp_position",
+              "displayName": "serp_position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ai_report",
+              "displayName": "ai_report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ai_error",
+              "displayName": "ai_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "bb937de0-7486-4bb5-8169-bb83c7cfccf3",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1696,
+        848
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a7IBhTHUDjNGWh8a",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=contact@iconicdrivingschool.uk , farhan@devaura.info",
+        "subject": "Weekly SEO Report - Iconic Driving School",
+        "message": "={{ $json.html_email }}",
+        "options": {}
+      },
+      "id": "98fc8676-36ea-4c97-a8cb-91e8d1c60071",
+      "name": "Send Client Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2144,
+        752
+      ],
+      "webhookId": "530b02a2-1caf-48ce-9478-a2ad1989b1d6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oK9cH5gD6sVp9SAU",
+          "name": "Gmail 1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build formatted HTML email for weekly SEO report\nconst processedData = $('Process SEO Data').item.json;\nconst aiReport = $input.first().json.ai_report || 'AI analysis unavailable this week';\nconst config = $('CONFIG - Set Parameters').item.json;\n\n// Helper function to format numbers\nconst formatNumber = (num) => {\n  if (num === null || num === undefined) return 'N/A';\n  return num.toLocaleString();\n};\n\n// Build keywords table\nlet keywordsTable = '';\nif (processedData.keywords && processedData.keywords.length > 0) {\n  keywordsTable = `\n    <table style=\"width: 100%; border-collapse: collapse; margin: 20px 0;\">\n      <thead>\n        <tr style=\"background-color: #1e3a8a; color: white;\">\n          <th style=\"padding: 12px; text-align: left; border: 1px solid #ddd;\">Keyword</th>\n          <th style=\"padding: 12px; text-align: right; border: 1px solid #ddd;\">Search Volume</th>\n          <th style=\"padding: 12px; text-align: right; border: 1px solid #ddd;\">Competition</th>\n          <th style=\"padding: 12px; text-align: right; border: 1px solid #ddd;\">CPC</th>\n        </tr>\n      </thead>\n      <tbody>\n        ${processedData.keywords.map((kw, index) => `\n          <tr style=\"background-color: ${index % 2 === 0 ? '#f8fafc' : 'white'};\">\n            <td style=\"padding: 10px; border: 1px solid #ddd;\">${kw.keyword}</td>\n            <td style=\"padding: 10px; text-align: right; border: 1px solid #ddd;\">${formatNumber(kw.search_volume)}</td>\n            <td style=\"padding: 10px; text-align: right; border: 1px solid #ddd;\">${(kw.competition * 100).toFixed(1)}%</td>\n            <td style=\"padding: 10px; text-align: right; border: 1px solid #ddd;\">$${kw.cpc.toFixed(2)}</td>\n          </tr>\n        `).join('')}\n      </tbody>\n    </table>\n  `;\n} else {\n  keywordsTable = '<p style=\"color: #dc2626;\">No keyword data available</p>';\n}\n\n// Build backlink metrics\nlet backlinkMetrics = '';\nif (processedData.backlinks && processedData.backlinks.total_backlinks !== undefined) {\n  backlinkMetrics = `\n    <div style=\"background-color: #f0f9ff; padding: 20px; border-radius: 8px; margin: 20px 0;\">\n      <div style=\"display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;\">\n        <div>\n          <p style=\"margin: 0; color: #64748b; font-size: 14px;\">Total Backlinks</p>\n          <p style=\"margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #1e3a8a;\">${formatNumber(processedData.backlinks.total_backlinks)}</p>\n        </div>\n        <div>\n          <p style=\"margin: 0; color: #64748b; font-size: 14px;\">Referring Domains</p>\n          <p style=\"margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #1e3a8a;\">${formatNumber(processedData.backlinks.referring_domains)}</p>\n        </div>\n        <div>\n          <p style=\"margin: 0; color: #64748b; font-size: 14px;\">Dofollow Backlinks</p>\n          <p style=\"margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #059669;\">${formatNumber(processedData.backlinks.dofollow_backlinks)}</p>\n        </div>\n        <div>\n          <p style=\"margin: 0; color: #64748b; font-size: 14px;\">Dofollow Ratio</p>\n          <p style=\"margin: 5px 0 0 0; font-size: 24px; font-weight: bold; color: #1e3a8a;\">${processedData.backlinks.dofollow_ratio}</p>\n        </div>\n      </div>\n    </div>\n  `;\n} else {\n  backlinkMetrics = '<p style=\"color: #dc2626;\">No backlink data available</p>';\n}\n\n// Build site issues list\nlet issuesList = '';\nif (processedData.onpage_issues && processedData.onpage_issues.length > 0) {\n  issuesList = `\n    <ul style=\"list-style: none; padding: 0; margin: 20px 0;\">\n      ${processedData.onpage_issues.map(issue => {\n        const severityColor = issue.severity === 'high' ? '#dc2626' : issue.severity === 'medium' ? '#f59e0b' : '#64748b';\n        return `\n          <li style=\"padding: 12px; margin: 8px 0; background-color: #f8fafc; border-left: 4px solid ${severityColor}; border-radius: 4px;\">\n            <strong style=\"color: ${severityColor}; text-transform: uppercase; font-size: 12px;\">${issue.severity}</strong>\n            <p style=\"margin: 5px 0 0 0; color: #1e293b;\">${issue.issue.replace(/_/g, ' ')}</p>\n            <p style=\"margin: 5px 0 0 0; color: #64748b; font-size: 14px;\">${issue.errors} errors, ${issue.warnings} warnings</p>\n          </li>\n        `;\n      }).join('')}\n    </ul>\n  `;\n} else {\n  issuesList = '<p style=\"color: #059669;\">✓ No critical issues detected</p>';\n}\n\n// Build ranking position\nconst rankingPosition = processedData.serp_position \n  ? `<p style=\"font-size: 48px; font-weight: bold; color: #1e3a8a; margin: 10px 0;\">#${processedData.serp_position}</p>`\n  : `<p style=\"color: #dc2626;\">Not ranking in top 100</p>`;\n\n// Build competitors table\nlet competitorsTable = '';\nif (processedData.competitors && processedData.competitors.length > 0) {\n  competitorsTable = `\n    <table style=\"width: 100%; border-collapse: collapse; margin: 20px 0;\">\n      <thead>\n        <tr style=\"background-color: #1e3a8a; color: white;\">\n          <th style=\"padding: 12px; text-align: center; border: 1px solid #ddd;\">Position</th>\n          <th style=\"padding: 12px; text-align: left; border: 1px solid #ddd;\">Domain</th>\n          <th style=\"padding: 12px; text-align: left; border: 1px solid #ddd;\">Title</th>\n        </tr>\n      </thead>\n      <tbody>\n        ${processedData.competitors.map((comp, index) => `\n          <tr style=\"background-color: ${index % 2 === 0 ? '#f8fafc' : 'white'};\">\n            <td style=\"padding: 10px; text-align: center; border: 1px solid #ddd; font-weight: bold;\">#${comp.position}</td>\n            <td style=\"padding: 10px; border: 1px solid #ddd;\">${comp.domain}</td>\n            <td style=\"padding: 10px; border: 1px solid #ddd;\">${comp.title}</td>\n          </tr>\n        `).join('')}\n      </tbody>\n    </table>\n  `;\n} else {\n  competitorsTable = '<p style=\"color: #64748b;\">No competitor data available</p>';\n}\n\n// Build complete HTML email\nconst htmlEmail = `\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Weekly SEO Report - Iconic Driving School</title>\n</head>\n<body style=\"margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f1f5f9;\">\n  <div style=\"max-width: 800px; margin: 0 auto; background-color: white;\">\n    <!-- Header -->\n    <div style=\"background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); padding: 40px 30px; text-align: center;\">\n      <h1 style=\"margin: 0; color: white; font-size: 32px; font-weight: bold;\">Weekly SEO Report</h1>\n      <p style=\"margin: 10px 0 0 0; color: #dbeafe; font-size: 18px;\">Iconic Driving School</p>\n      <p style=\"margin: 5px 0 0 0; color: #bfdbfe; font-size: 14px;\">${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>\n    </div>\n\n    <!-- Content -->\n    <div style=\"padding: 30px;\">\n      \n      <!-- AI Insights Section -->\n      <div style=\"margin-bottom: 40px;\">\n        <h2 style=\"color: #1e3a8a; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px;\">📊 Executive Summary</h2>\n        <div style=\"background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 20px; border-radius: 4px; line-height: 1.6; color: #1e293b;\">\n          ${aiReport.replace(/\\n/g, '<br>')}\n        </div>\n      </div>\n\n      <!-- Top Keywords Section -->\n      <div style=\"margin-bottom: 40px;\">\n        <h2 style=\"color: #1e3a8a; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px;\">🔑 Top 5 Keywords</h2>\n        ${keywordsTable}\n      </div>\n\n      <!-- Backlink Health Section -->\n      <div style=\"margin-bottom: 40px;\">\n        <h2 style=\"color: #1e3a8a; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px;\">🔗 Backlink Health</h2>\n        ${backlinkMetrics}\n      </div>\n\n      <!-- Site Health Issues Section -->\n      <div style=\"margin-bottom: 40px;\">\n        <h2 style=\"color: #1e3a8a; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px;\">⚠️ Site Health Issues</h2>\n        ${issuesList}\n      </div>\n\n      <!-- Google Ranking Section -->\n      <div style=\"margin-bottom: 40px;\">\n        <h2 style=\"color: #1e3a8a; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px;\">📈 Google Ranking Position</h2>\n        <div style=\"text-align: center; background-color: #f0f9ff; padding: 30px; border-radius: 8px;\">\n          <p style=\"margin: 0; color: #64748b; font-size: 14px; text-transform: uppercase;\">Current Position for \"driving school near me\"</p>\n          ${rankingPosition}\n        </div>\n      </div>\n\n      <!-- Top Competitors Section -->\n      <div style=\"margin-bottom: 40px;\">\n        <h2 style=\"color: #1e3a8a; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px;\">🏆 Top 3 Competitors</h2>\n        ${competitorsTable}\n      </div>\n\n      <!-- Status Summary -->\n      <div style=\"background-color: #f8fafc; padding: 20px; border-radius: 8px; margin-top: 40px;\">\n        <p style=\"margin: 0; color: #64748b; font-size: 14px;\">Report Status: ${processedData.branch_status.successful} of 4 data sources successful</p>\n        ${processedData.branch_status.failed > 0 ? `<p style=\"margin: 10px 0 0 0; color: #dc2626; font-size: 14px;\">⚠️ ${processedData.branch_status.failed} data source(s) failed - some metrics may be incomplete</p>` : ''}\n      </div>\n\n    </div>\n\n    <!-- Footer -->\n    <div style=\"background-color: #1e293b; padding: 30px; text-align: center; color: #94a3b8;\">\n      <p style=\"margin: 0; font-size: 14px;\">Automated SEO Report for ${config.target_domain}</p>\n      <p style=\"margin: 10px 0 0 0; font-size: 12px;\">Generated by n8n Workflow Automation</p>\n    </div>\n  </div>\n</body>\n</html>\n`;\n\nreturn [{ json: { html_email: htmlEmail, subject: `Weekly SEO Report - ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` } }];"
+      },
+      "id": "9ed439c0-3f7b-4a89-830c-8c7ef428cb9c",
+      "name": "Build HTML Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.failed_branches }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "357f7b48-1e59-46c5-96b4-e38f0781148d",
+      "name": "Check for Errors",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2144,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "workflow_name",
+              "value": "Weekly SEO Report",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "failed_branches",
+              "value": "={{ $json.failed_branches }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "error_details",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4b372a98-3785-439b-b625-10c7e61a6639",
+      "name": "Prepare Error Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2368,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw",
+          "mode": "list",
+          "cachedResultName": "DataForSeo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ai_report",
+              "displayName": "ai_report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_error",
+              "displayName": "ai_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a1ca9fe6-e1e5-48d0-b3de-9ae682201c0b",
+      "name": "Log Errors to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2592,
+        944
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a7IBhTHUDjNGWh8a",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=contact@iconicdrivingschool.uk , farhan@devaura.info",
+        "subject": "=SEO Workflow Error Alert - {{ $json.status }}",
+        "message": "=<h2>SEO Workflow Error Alert</h2><p><strong>Status:</strong> {{ $json.status }}</p><p><strong>Failed Branches:</strong> {{ $json.failed_branches.join(', ') }}</p><p><strong>Timestamp:</strong> {{ $json.timestamp }}</p><p><strong>Details:</strong></p><pre>{{ $json.error_details }}</pre>",
+        "options": {}
+      },
+      "id": "b083419d-7030-4254-8ee4-5009bf4734fe",
+      "name": "Send Error Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2816,
+        944
+      ],
+      "webhookId": "e29f1cc3-b89b-448e-8986-27c5c1f135a3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oK9cH5gD6sVp9SAU",
+          "name": "Gmail 1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 120
+      },
+      "id": "548f2841-94d3-499d-ae5e-ee5081a90cad",
+      "name": "Wait 120 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -672,
+        176
+      ],
+      "webhookId": "b06d9c04-9c14-48bd-aaaf-02d90e3603b1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Analyze this SEO data:\\n\\nTop Keywords: ' + $json.top_keywords + '\\n\\nBacklink Health: ' + $json.backlink_health + '\\n\\nSite Issues: ' + $json.site_issues + '\\n\\nSERP Position: ' + $json.serp_position + '\\n\\nTop Competitors: ' + $json.top_competitors }}",
+        "options": {
+          "systemMessage": "You are an expert local SEO consultant for a UK driving school. Analyze the provided SEO data and create a concise, actionable report with: 1) Top 3 Wins (what's working well), 2) Top 3 Issues (what needs attention), and 3) Top 3 Content Ideas (specific blog topics or page improvements). Be practical and specific to the driving school industry.\n\nand dont use ### or somethink like that to make something bold or make it title , just make it plain "
+        }
+      },
+      "id": "eda61128-b7e6-42dd-bb32-28ffc6a67e4c",
+      "name": "AI Agent - Generate SEO Report",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 5000,
+          "temperature": 0.7
+        }
+      },
+      "id": "973bcb36-5f75-4129-b18b-3fd9282f1a51",
+      "name": "OpenAI GPT-4o-mini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        976,
+        1072
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "woVq7SgzA8Svxr91",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 50
+            }
+          ]
+        }
+      },
+      "id": "8b71fb03-9346-4420-b5eb-c618b9a9b3b2",
+      "name": "Every 48 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -480,
+        2368
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw",
+          "mode": "list",
+          "cachedResultName": "DataForSeo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kxISayyzO9n7VYu5hmnyF5Ej_xBjABAaaob1CHBYVyw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "356b76b0-aed3-49b6-b41a-b9d968ebc6e1",
+      "name": "Read Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -256,
+        2368
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a7IBhTHUDjNGWh8a",
+          "name": "Google Sheets account 4"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const keywords = item.json.Keywords || '';\n  const keywordArray = keywords.split(',').map(k => k.trim()).filter(k => k);\n  \n  for (const keyword of keywordArray) {\n    output.push({\n      json: {\n        keyword: keyword,\n        imageUrl: item.json['Image URL'],\n        rowNumber: item.json.rowNumber\n      }\n    });\n  }\n}\n\nreturn output;"
+      },
+      "id": "0f07b98d-c90f-48f5-a10a-f6a99d5dc596",
+      "name": "Split Keywords",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        2368
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "message",
+              "value": "All keywords have been processed",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40efcd08-c9e8-4f64-b993-f24fcaed7f2a",
+      "name": "All Keywords Processed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        2400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a comprehensive SEO-optimized blog post about \"{{ $json.keyword }}\".\n\nRequirements:\n- Length: 800-1200 words\n- Include H2 and H3 headings\n- Naturally incorporate the keyword throughout\n- Write in an engaging, informative style\n- Include actionable tips\n\nReturn ONLY a JSON object with this exact structure:\n{\n  \"title\": \"SEO-optimized blog title with keyword\",\n  \"content\": \"Full blog post content with HTML formatting\"\n}",
+        "options": {
+          "systemMessage": "You are an expert content writer specializing in SEO-optimized blog posts. Always return valid JSON with title and content fields.",
+          "maxIterations": 5
+        }
+      },
+      "id": "b66b24e6-a7d4-4752-9af5-5d3b160efab2",
+      "name": "Generate Blog Content",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        2000
+      ],
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "e97a12cf-a536-4716-9a78-41dc32bdfb2d",
+      "name": "OpenAI Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        496,
+        2224
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "woVq7SgzA8Svxr91",
+          "name": "OpenAI account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.output }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b0da8b24-6dbb-401b-9598-cfad92e2b80a",
+      "name": "Check AI Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        768,
+        2096
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "blogTitle",
+              "value": "={{ JSON.parse($json.output).title }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "blogContent",
+              "value": "={{ JSON.parse($json.output).content }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "keyword",
+              "value": "={{ $(\"Loop Over Keywords\").item.json.keyword }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "imageUrl",
+              "value": "={{ $(\"Loop Over Keywords\").item.json.imageUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "rowNumber",
+              "value": "={{ $(\"Loop Over Keywords\").item.json.rowNumber }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c70e441f-75b5-4400-b125-eb36efe5ec40",
+      "name": "Parse AI Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        992,
+        2032
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1xQcFSCzrxEbk0VI95PzI7TFKG0oUiZe5FaulwFKqkoM",
+          "mode": "list",
+          "cachedResultName": "Blogs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xQcFSCzrxEbk0VI95PzI7TFKG0oUiZe5FaulwFKqkoM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xQcFSCzrxEbk0VI95PzI7TFKG0oUiZe5FaulwFKqkoM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Keywords",
+              "displayName": "Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Split Keyword",
+              "displayName": "Split Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Blog Title",
+              "displayName": "Blog Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Blog Content",
+              "displayName": "Blog Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "WP Post ID",
+              "displayName": "WP Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post URL",
+              "displayName": "Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Failed Step",
+              "displayName": "Failed Step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Sent",
+              "displayName": "Email Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "f8e8aa1e-3118-42d0-a767-015183096f20",
+      "name": "Log Title & Content",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1216,
+        2032
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a7IBhTHUDjNGWh8a",
+          "name": "Google Sheets account 4"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "title": "={{ $json.blogTitle }}",
+        "additionalFields": {
+          "content": "={{ $json.blogContent }}",
+          "status": "draft"
+        }
+      },
+      "id": "9b241a33-1d0a-4075-84a3-8b125a542578",
+      "name": "Create WordPress Post",
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        2032
+      ],
+      "credentials": {
+        "wordpressApi": {
+          "id": "TNsh9yQvgzTZnCyK",
+          "name": "Wordpress account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "rightValue": 0
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4bb8ab6d-79a5-43be-831b-4a476983dd1e",
+      "name": "Check WP Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1664,
+        2032
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "postId": "={{ $json.id }}",
+        "updateFields": {
+          "status": "publish"
+        }
+      },
+      "id": "f2754370-c56b-4d1b-a648-dfe13eb57514",
+      "name": "Attach Image & Publish",
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [
+        1888,
+        1952
+      ],
+      "credentials": {
+        "wordpressApi": {
+          "id": "TNsh9yQvgzTZnCyK",
+          "name": "Wordpress account"
+        }
+      },
+      "disabled": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "publish"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fd1575da-0b9d-4034-a0b8-f3d826c9d5ec",
+      "name": "Check Publish Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2112,
+        1952
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "<__PLACEHOLDER_VALUE__your-email@example.com__>",
+        "subject": "=✅ Blog Published — {{ $(\"Parse AI Output\").item.json.keyword }}",
+        "message": "=<h2>✅ Blog Successfully Published</h2>\n<p><strong>Keyword:</strong> {{ $(\"Parse AI Output\").item.json.keyword }}</p>\n<p><strong>Title:</strong> {{ $(\"Parse AI Output\").item.json.blogTitle }}</p>\n<p><strong>Post URL:</strong> <a href=\"{{ $json.link }}\">{{ $json.link }}</a></p>\n<p><strong>Timestamp:</strong> {{ $now.toISO() }}</p>",
+        "options": {}
+      },
+      "id": "8d799bf9-df72-4213-a2fc-797830371c30",
+      "name": "Send Success Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2560,
+        1904
+      ],
+      "webhookId": "604832df-2f89-4c8f-b934-c1298b9f87d9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oK9cH5gD6sVp9SAU",
+          "name": "Gmail 1"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "id": "f4730a1d-4b80-425e-b523-276781381c70",
+      "name": "Wait 15 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2784,
+        2096
+      ],
+      "webhookId": "caf4fc16-d650-4f41-9f89-da8b62f6e21f",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "02a7fd2e-eeb6-4752-bf97-2a2f096aaaf7",
+      "name": "Loop Over Keywords",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        192,
+        2368
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "errorMessage",
+              "value": "={{ $json.error?.message ?? \"Unknown error occurred\" }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "keyword",
+              "value": "={{ $(\"Loop Over Keywords\").item.json.keyword }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "rowNumber",
+              "value": "={{ $(\"Loop Over Keywords\").item.json.rowNumber }}",
+              "type": "number"
+            },
+            {
+              "id": "4",
+              "name": "failedStep",
+              "value": "={{ $json.node?.name ?? \"Unknown step\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "346ecc9b-c8f4-4959-ba71-13c7d23b639e",
+      "name": "Prepare Error Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2336,
+        2128
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1xQcFSCzrxEbk0VI95PzI7TFKG0oUiZe5FaulwFKqkoM",
+          "mode": "list",
+          "cachedResultName": "Blogs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xQcFSCzrxEbk0VI95PzI7TFKG0oUiZe5FaulwFKqkoM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xQcFSCzrxEbk0VI95PzI7TFKG0oUiZe5FaulwFKqkoM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Keywords",
+              "displayName": "Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Split Keyword",
+              "displayName": "Split Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Blog Title",
+              "displayName": "Blog Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Blog Content",
+              "displayName": "Blog Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "WP Post ID",
+              "displayName": "WP Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post URL",
+              "displayName": "Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Failed Step",
+              "displayName": "Failed Step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Sent",
+              "displayName": "Email Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "9c6fbb13-5a9f-4011-976c-c9ec445ec287",
+      "name": "Log Error to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2560,
+        2128
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a7IBhTHUDjNGWh8a",
+          "name": "Google Sheets account 4"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "<__PLACEHOLDER_VALUE__your-email@example.com__>",
+        "subject": "=❌ Blog Automation Error — {{ $json.keyword }}",
+        "message": "=<h2>❌ Blog Automation Error</h2>\n<p><strong>Keyword:</strong> {{ $json.keyword }}</p>\n<p><strong>Failed Step:</strong> {{ $json.failedStep }}</p>\n<p><strong>Error Message:</strong> {{ $json.errorMessage }}</p>\n<p><strong>Row Number:</strong> {{ $json.rowNumber }}</p>\n<p><strong>Timestamp:</strong> {{ $now.toISO() }}</p>",
+        "options": {}
+      },
+      "id": "7b5fd85e-5fdf-4c4a-961b-4c3991151414",
+      "name": "Send Error Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2784,
+        2320
+      ],
+      "webhookId": "3266e1ae-8121-4094-9ca3-212f6cba1382",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oK9cH5gD6sVp9SAU",
+          "name": "Gmail 1"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "id": "d95a5d34-9f9a-456d-9593-50c5a95e8246",
+      "name": "Wait After Error",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3008,
+        2496
+      ],
+      "webhookId": "250d5948-1fed-4e86-9836-e6bb602a17fb",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1xQcFSCzrxEbk0VI95PzI7TFKG0oUiZe5FaulwFKqkoM",
+          "mode": "list",
+          "cachedResultName": "Blogs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xQcFSCzrxEbk0VI95PzI7TFKG0oUiZe5FaulwFKqkoM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xQcFSCzrxEbk0VI95PzI7TFKG0oUiZe5FaulwFKqkoM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2336,
+        1904
+      ],
+      "id": "397253f9-c907-4ae0-b046-9d67cd0d3cb0",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a7IBhTHUDjNGWh8a",
+          "name": "Google Sheets account 4"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Blog posting\n**written with ranking keywords extracted from DataForSeo with featured img conntected to the blog** ",
+        "width": 448,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        2352
+      ],
+      "id": "50ba88c6-3ca2-4f6a-bf81-6ae00226240e",
+      "name": "Sticky Note",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## DataForSeo \n**to get trending keywords , check backlinks , SERP ranking and OnPage Results** \n",
+        "width": 464
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        1104
+      ],
+      "id": "08cfbbaf-3342-4d7e-93ae-d00315696e0d",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekly SEO Report Trigger": {
+      "main": [
+        [
+          {
+            "node": "CONFIG - Set Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG - Set Parameters": {
+      "main": [
+        [
+          {
+            "node": "API - Keyword Search Volume",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API - Backlink Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API - On-Page Create Task",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API - SERP Rankings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Keyword Search Volume": {
+      "main": [
+        [
+          {
+            "node": "Validate Keyword Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Keyword Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Backlink Summary": {
+      "main": [
+        [
+          {
+            "node": "Validate Backlink Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Backlink Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - On-Page Create Task": {
+      "main": [
+        [
+          {
+            "node": "Validate On-Page Task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark On-Page Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - SERP Rankings": {
+      "main": [
+        [
+          {
+            "node": "Validate SERP Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark SERP Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Keyword Response": {
+      "main": [
+        [
+          {
+            "node": "Save Keyword Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Keyword Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Backlink Response": {
+      "main": [
+        [
+          {
+            "node": "Save Backlink Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Backlink Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate On-Page Task": {
+      "main": [
+        [
+          {
+            "node": "Extract Task ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark On-Page Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate SERP Response": {
+      "main": [
+        [
+          {
+            "node": "Save SERP Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark SERP Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Task ID": {
+      "main": [
+        [
+          {
+            "node": "Wait 120 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Fetch On-Page Results": {
+      "main": [
+        [
+          {
+            "node": "Validate On-Page Results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark On-Page Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate On-Page Results": {
+      "main": [
+        [
+          {
+            "node": "Save On-Page Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark On-Page Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Keyword Data": {
+      "main": [
+        [
+          {
+            "node": "Merge All Branch Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Keyword Failure": {
+      "main": [
+        [
+          {
+            "node": "Merge All Branch Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Backlink Data": {
+      "main": [
+        [
+          {
+            "node": "Merge All Branch Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Mark Backlink Failure": {
+      "main": [
+        [
+          {
+            "node": "Merge All Branch Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Save On-Page Data": {
+      "main": [
+        [
+          {
+            "node": "Merge All Branch Results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Mark On-Page Failure": {
+      "main": [
+        [
+          {
+            "node": "Merge All Branch Results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Save SERP Data": {
+      "main": [
+        [
+          {
+            "node": "Merge All Branch Results",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Mark SERP Failure": {
+      "main": [
+        [
+          {
+            "node": "Merge All Branch Results",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge All Branch Results": {
+      "main": [
+        [
+          {
+            "node": "Process SEO Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process SEO Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare Summary Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Summary Data": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Generate SEO Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate AI Response": {
+      "main": [
+        [
+          {
+            "node": "Extract AI Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback AI Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract AI Report": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback AI Report": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Build HTML Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML Email": {
+      "main": [
+        [
+          {
+            "node": "Send Client Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check for Errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for Errors": {
+      "main": [
+        [
+          {
+            "node": "Prepare Error Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Error Log": {
+      "main": [
+        [
+          {
+            "node": "Log Errors to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Errors to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 120 Seconds": {
+      "main": [
+        [
+          {
+            "node": "API - Fetch On-Page Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4o-mini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Generate SEO Report",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Generate SEO Report": {
+      "main": [
+        [
+          {
+            "node": "Validate AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 48 Hours": {
+      "main": [
+        [
+          {
+            "node": "Read Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Split Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Keywords": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Blog Content": {
+      "main": [
+        [
+          {
+            "node": "Check AI Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Blog Content",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check AI Success": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Error Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Output": {
+      "main": [
+        [
+          {
+            "node": "Log Title & Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Title & Content": {
+      "main": [
+        [
+          {
+            "node": "Create WordPress Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create WordPress Post": {
+      "main": [
+        [
+          {
+            "node": "Check WP Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check WP Success": {
+      "main": [
+        [
+          {
+            "node": "Attach Image & Publish",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Error Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Image & Publish": {
+      "main": [
+        [
+          {
+            "node": "Check Publish Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Publish Success": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Error Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Success Email": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Keywords": {
+      "main": [
+        [
+          {
+            "node": "All Keywords Processed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Blog Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Error Data": {
+      "main": [
+        [
+          {
+            "node": "Log Error to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Error Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Error Email": {
+      "main": [
+        [
+          {
+            "node": "Wait After Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait After Error": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Success Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d8d9f0f5-29c3-418b-bf92-6cf4c17373ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "14ba6017e8a9550b962db8561aa00d15a5ba2ddc477ddfadd881bfdce0672648"
+  },
+  "id": "UVJo9iV6NM5Yu8HR",
+  "tags": []
+}
